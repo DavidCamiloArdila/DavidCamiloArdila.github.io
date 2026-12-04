@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Português P3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday study tool, calm and clear, a little playful
+   IDEA a ficha de estudo: index cards on a desk, each game is one card under a navy 2DATO header band
+   PICTURE the live game card, large, at the top of each view
+   COLOUR 2DATO: paper #fafaf7 / #f3f1ea, navy #0e1c32, green #06aa78 (text #057a56), red only for errors
+   TYPE Space Grotesk 700 display + Inter text, JetBrains Mono for scores
+   LAYOUT laptop: card left, settings and score right; phone: title, card, settings */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#0b1628);--card:light-dark(#ffffff,#13233d);--soft:light-dark(#f3f1ea,#182a47);--ink:light-dark(#0e1c32,#eef1ec);--mute:light-dark(#5e6b7a,#a9b4c4);--line:light-dark(#d5d9de,#2a3d5c);--acc:light-dark(#057a56,#2fc48f);--green:#06aa78;--navy:#0e1c32;--bad:light-dark(#c0442f,#ff8a80);--badbg:light-dark(#f9e4df,#3a1f24);--okbg:light-dark(#d5f2e9,#123a33);--warn:light-dark(#8a5a00,#ffd27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--navy);color:#fafaf7}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;padding-top:28px;padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:14px;font:500 13px "JetBrains Mono",monospace;color:#9fe3c9}
+.brand img{height:36px;width:auto;display:block}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:#c7d0dc;max-width:52ch}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat b{display:block;font:500 26px "JetBrains Mono",monospace;color:#fff}
+.stat span{font-size:13px;color:#a9b4c4}
+@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}.stat b{font-size:20px}.stat span{display:block;line-height:1.25}header p{display:none}}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#c7d0dc;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:4px 10px 0 0;min-height:44px}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--green)}
+main{padding-top:24px;padding-bottom:48px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:860px){.grid,.g2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:clamp(20px,3vw,36px);position:relative}
+.ficha::before{content:"";position:absolute;left:-1px;top:-1px;height:8px;width:38%;background:var(--green);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.ficha{padding-top:calc(clamp(20px,3vw,36px) + 8px);min-height:360px;display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--soft);border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.panel h3{font-size:17px}
+.lbl{font:500 13px "JetBrains Mono",monospace;color:var(--mute);margin:0 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--soft);border-radius:4px;padding:4px 12px;font-size:14px;font-weight:600}
+.tag.t{background:var(--okbg);color:var(--acc);padding-right:18px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.verb{font-size:clamp(40px,7vw,64px)}
+.es{color:var(--mute);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--navy)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],select{font:500 20px Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:4px;padding:12px 14px;width:100%;min-height:52px}
+select{font-size:16px}
+input[type=text],select{border-color:light-dark(#7d8896,#4f6385)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:4px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--navy);color:#fff}
+:root[data-theme=dark] .btn{background:#fafaf7;color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:#fafaf7;color:var(--navy)}}
+.btn.go{background:var(--green);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:root .btn.go{background:light-dark(#057a56,#06aa78);color:light-dark(#fff,#0e1c32)}
+:root .btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{font:500 18px Inter,sans-serif;width:44px;height:44px;border-radius:4px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.fb{border-radius:4px;padding:12px 16px;font-weight:500;min-height:52px}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);color:var(--acc)}
+.fb.no{background:var(--badbg);color:var(--bad)}
+.fb.almost{background:var(--soft);color:var(--warn)}
+.fb small{display:block;color:var(--mute);font-weight:400;margin-top:4px;font-size:14px}
+.bar{height:10px;background:var(--soft);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:100%;transition:width 1s linear}
+@media(prefers-reduced-motion:reduce){.bar i,.flip{transition:none!important}}
+.big{font:500 clamp(36px,6vw,52px) "JetBrains Mono",monospace;line-height:1}
+.errs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.trows{display:grid;gap:8px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,30%) 3em;gap:10px;align-items:center;font-size:15px}
+.trow b{text-align:right}
+.tbar{height:10px;background:var(--soft);border-radius:2px;overflow:hidden}
+.tbar i{display:block;height:100%}
+.errs li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+.errs s{color:var(--bad)}
+.sent{font:500 clamp(22px,3.4vw,30px)/1.35 "Space Grotesk",sans-serif;letter-spacing:-.01em}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--green);color:var(--acc);text-align:center}
+.hint{color:var(--mute);font-size:.8em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{font:500 18px Inter,sans-serif;text-align:left;padding:14px 16px;min-height:56px;border-radius:4px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt.right{border-color:var(--green);background:var(--okbg);color:var(--acc)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.flipbox{perspective:1200px;min-height:280px;cursor:pointer;flex:1}
+.flip{position:relative;height:100%;min-height:280px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px;border-radius:4px;background:var(--soft)}
+.face.back{transform:rotateY(180deg);background:var(--okbg)}
+.face h2{font-size:clamp(30px,5vw,46px)}
+.face p{margin:0;color:var(--mute);max-width:40ch}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:90px}
+.boxes div{background:var(--green);border-radius:2px 2px 0 0;min-height:4px;position:relative}
+.boxes span{position:absolute;top:-20px;left:0;right:0;text-align:center;font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+.blbl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute);text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{font:500 16px Inter,sans-serif;min-height:76px;padding:10px;border-radius:4px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.tile.pt{background:var(--soft)}
+.tile.sel{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+:root[data-theme=dark] .tile.sel{border-color:#fafaf7;box-shadow:inset 0 0 0 2px #fafaf7}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tile.sel{border-color:#fafaf7;box-shadow:inset 0 0 0 2px #fafaf7}}
+.tile.done{border-color:var(--green);background:var(--okbg);color:var(--acc);cursor:default}
+.tile.miss{border-color:var(--bad);background:var(--badbg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.tn{font-weight:600;white-space:normal;min-width:12em}
+.ends{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.ends div{background:var(--soft);border-radius:4px;padding:12px}
+.ends b{display:block;font-family:"Space Grotesk",sans-serif}
+.note{font-size:14px;color:var(--mute);margin:0}
+.tgroups{display:grid;gap:12px}.tgroups .lbl{margin-bottom:6px;font-size:12px}
+.end{box-shadow:inset 0 -.42em 0 color-mix(in srgb,var(--green) 38%,transparent);font-weight:700}
+.irr{font-weight:700;text-decoration:underline wavy var(--warn);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.spell{text-decoration:underline dotted var(--warn);text-underline-offset:4px;text-decoration-thickness:2px}
+.crow{margin-top:8px;font-size:15px;color:var(--ink);font-weight:400;line-height:1.9}
+.crow i{font-style:normal;color:var(--mute)}
+td.tn{position:sticky;left:0;background:var(--card);z-index:1}
+@media(max-width:600px){.top{padding-top:16px;padding-bottom:12px;gap:12px}.brand{margin-bottom:8px}header h1{font-size:28px}.stat b{font-size:18px}.stat span{font-size:11px}td.tn{min-width:8.5em}}
+.trap{background:var(--okbg);border-radius:4px;padding:12px 16px;margin:0}
+footer{border-top:1px solid var(--line);padding-top:20px;padding-bottom:32px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <div class="brand"><img src="logo-2dato-invertido.png" alt="2DATO" width="94" height="36"><span>IBRACO · nivel P3</span></div>
+      <h1>Português P3</h1>
+      <p>Juegos para el nivel P3 de IBRACO, con repaso de P1 y P2: verbos, gramática y vocabulario del portugués de Brasil.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="num" id="sOk">0</b><span>aciertos en total</span></div>
+      <div class="stat"><b class="num" id="sBest">0</b><span>récord contrarreloj</span></div>
+      <div class="stat"><b class="num" id="sKnown">0</b><span>tarjetas dominadas</span></div>
+      <div class="stat"><b class="num" id="sMiss">0</b><span>fallos por repasar</span></div>
+    </div>
+  </div>
+  <nav class="wrap" aria-label="Juegos">
+    <a href="#conjugar">Conjugar</a><a href="#completar">Completar la frase</a><a href="#cartoes">Tarjetas</a><a href="#pares">Parejas</a><a href="#dictado">Dictado</a><a href="#examen">Examen</a><a href="#guia">Guía de tiempos</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="v-conjugar" aria-label="Conjugar">
+    <div class="grid">
+      <div class="card ficha">
+        <div class="tags"><span class="tag t" id="cTense"></span><span class="tag" id="cType"></span><span class="tag num" id="cClock" hidden></span><span class="tag num" id="cStreak"></span></div>
+        <div><h2 class="verb" id="cVerb"></h2><div class="es" id="cEs"></div></div>
+        <label for="cIn" class="sent" id="cPron"></label>
+        <input type="text" id="cIn" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" lang="pt-BR" placeholder="Escribe la forma conjugada">
+        <div class="keys" id="cKeys"></div>
+        <div class="row"><button class="btn go" id="cCheck">Comprobar</button><button class="btn ghost" id="cHint">Pista</button><button class="btn ghost" id="cSkip">Saltar</button><button class="btn ghost" id="cSay" title="Se activa después de responder">Escuchar</button></div>
+        <div class="fb" id="cFb" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div>
+          <h3>Contrarreloj de 60 segundos</h3>
+          <div class="row" style="justify-content:space-between;margin:10px 0"><span class="big" id="cTime">60</span><span><span class="big" id="cScore">0</span> <span class="note">aciertos</span></span></div>
+          <div class="bar"><i id="cBar"></i></div>
+          <div class="row" style="margin-top:12px"><button class="btn" id="cStart">Empezar ronda</button><span class="note" id="cMode">Modo práctica libre</span></div>
+        </div>
+        <div><p class="lbl">Tiempos verbales</p><div class="tgroups" id="cTenses"></div></div>
+        <div><p class="lbl">Verbos</p><div class="chips" id="cPool"></div></div>
+        <div><p class="lbl">Para repasar (se guardan; salen tras 2 aciertos)</p><ul class="errs" id="cErrs"></ul><button class="btn ghost" id="cRev" style="margin-top:12px"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-completar" aria-label="Completar la frase" hidden>
+    <div class="grid">
+      <div class="card ficha">
+        <div class="tags"><span class="tag t" id="fTopic"></span><span class="tag num" id="fCount"></span></div>
+        <p class="sent" id="fSent"></p>
+        <div class="opts" id="fOpts"></div>
+        <div class="fb" id="fFb" aria-live="polite"></div>
+        <div class="row"><button class="btn" id="fNext">Siguiente</button><button class="btn ghost" id="fSay">Escuchar la frase</button></div>
+      </div>
+      <div class="panel">
+        <div><h3>Temas</h3><p class="note">Elige uno o varios. Cada respuesta explica por qué.</p></div>
+        <div><p class="lbl">Cómo responder</p><div class="chips" id="fMode"></div></div>
+        <div class="chips" id="fLvl"></div>
+        <div class="chips" id="fTopics"></div>
+        <div class="row" style="justify-content:space-between"><span><span class="big" id="fRight">0</span> <span class="note">correctas</span></span><span><span class="big" id="fWrong">0</span> <span class="note">a repasar</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-cartoes" aria-label="Tarjetas" hidden>
+    <div class="grid">
+      <div class="card ficha">
+        <div class="tags"><span class="tag t" id="kDeck"></span><span class="tag" id="kBox"></span></div>
+        <div class="flipbox" id="kBoxEl" role="button" tabindex="0" aria-label="Voltear tarjeta">
+          <div class="flip" id="kFlip">
+            <div class="face"><h2 id="kFront"></h2><p>Toca para ver la respuesta</p></div>
+            <div class="face back"><h2 id="kBack"></h2><p id="kNote"></p></div>
+          </div>
+        </div>
+        <div class="row"><button class="btn ghost" id="kNo">No lo sabía</button><button class="btn go" id="kYes">Lo sabía</button><button class="btn ghost" id="kSay">Escuchar</button></div>
+      </div>
+      <div class="panel">
+        <div><h3>Mazos</h3><p class="note">Repetición espaciada: lo que sabes pasa a la caja siguiente y aparece menos.</p></div>
+        <div class="chips" id="kDecks"></div>
+        <div><p class="lbl">Dirección</p><div class="chips" id="kDir"></div></div>
+        <div><p class="lbl">Tarjetas por caja en este mazo</p><div class="boxes" id="kBars"></div><div class="blbl"><span>1 nueva</span><span>2</span><span>3</span><span>4</span><span>5 dominada</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-pares" aria-label="Parejas" hidden>
+    <div class="grid">
+      <div class="card ficha">
+        <div class="row" style="justify-content:space-between"><span class="tag t" id="pTitle"></span><span class="note"><span class="num" id="pMoves">0</span> intentos</span></div>
+        <div class="tiles" id="pTiles"></div>
+        <div class="fb" id="pFb" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div><h3>Modo</h3><p class="note">Une cada forma en portugués con su pareja.</p></div>
+        <div class="chips" id="pModes"></div>
+        <div><p class="lbl">Mazo o tiempo verbal</p><div class="chips" id="pSrc"></div></div>
+        <button class="btn" id="pNew">Nueva ronda</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-dictado" aria-label="Dictado" hidden>
+    <div class="grid">
+      <div class="card ficha">
+        <div class="tags"><span class="tag t" id="dSrc"></span></div>
+        <div class="row"><button class="btn" id="dPlay">▶ Escuchar</button><button class="btn ghost" id="dSlow">Más lento</button></div>
+        <label for="dIn" class="sent">Escribe lo que oyes</label>
+        <input type="text" id="dIn" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" lang="pt-BR" placeholder="Escribe en portugués">
+        <div class="keys" id="dKeys"></div>
+        <div class="row"><button class="btn go" id="dCheck">Comprobar</button><button class="btn ghost" id="dSkip">Siguiente</button></div>
+        <div class="fb" id="dFb" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div><h3>Dictado</h3><p class="note">Escucha y escribe. Entrena el oído en lo que más cuesta: la sílaba fuerte, lh, nh, ão y õe. Los signos de puntuación no cuentan; las tildes sí.</p></div>
+        <div><p class="lbl">Qué escuchar</p><div class="chips" id="dSrcs"></div></div>
+        <div class="row" style="justify-content:space-between"><span><span class="big" id="dRight">0</span> <span class="note">correctas</span></span><span><span class="big" id="dWrong">0</span> <span class="note">a repasar</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-examen" aria-label="Examen" hidden>
+    <div class="grid">
+      <div class="card ficha" id="xCard" aria-live="polite"></div>
+      <div class="panel">
+        <div><h3>Simulacro de examen</h3><p class="note">Como la Revisão Prova Final del Caderno P3. Cada examen sale distinto.</p></div>
+        <div><p class="lbl">Tus últimos exámenes</p><ul class="errs" id="xHist"></ul></div>
+        <div><p class="lbl">Tu progreso por tema (todas las prácticas, de peor a mejor)</p><div class="trows" id="xProg"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-guia" aria-label="Guía de tiempos" hidden>
+    <div class="card" style="display:flex;flex-direction:column;gap:18px">
+      <div class="tgroups" id="gTenses"></div>
+      <div class="grid g2" id="gBody"></div>
+    </div>
+    <div class="card" style="margin-top:24px;display:flex;flex-direction:column;gap:14px">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:32px">Conjugador</h2>
+        <div style="width:min(320px,100%)"><label class="lbl" for="gVerb">Verbo</label><select id="gVerb"></select></div></div>
+      <div class="scroll"><table id="gTable"></table></div>
+      <p class="note"><span class="end">Resaltado</span> = terminación que se agrega a la raíz o al infinitivo. <span class="irr">Ondulado</span> = forma irregular (se memoriza). <span class="spell">Punteado</span> = cambio ortográfico para mantener el sonido (c→qu, g→gu, ç→c).</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><p id="ttsWarn" class="trap" hidden style="color:var(--ink)">Tu navegador no tiene una voz en portugués, así que "Escuchar" puede sonar con acento español. En el celular, instala la voz "Português (Brasil)" en los ajustes de texto a voz.</p>Temario alineado con los Cadernos de Atividades de IBRACO (P1, P2 y P3) y el libro Bem Brasil; el progreso se guarda solo en este navegador.</footer>
+
+<script src="conj.js"></script>
+<script>
+{
+// ---------- Datos: frases para completar [tema, frase, pista, respuesta, distractores, explicación] ----------
+const P1A = 'P1 · Ser, estar, ir y presente', P1B = 'P1 · Artículos, preposiciones y contracciones', P1C = 'P1 · Plural y futuro',
+  P2A = 'P2 · Posesivos', P2B = 'P2 · Perfeito, imperfeito y gerundio', P2C = 'P2 · Há/a/à, ficar, -vir y -pôr',
+  P3A = 'P3 · Futuro do pretérito', P3B = 'P3 · Presente do subjuntivo y conjunciones', P3C = 'P3 · Mas, mais, más y opinión',
+  P3D = 'P3 · Acentuación y heterotónicas', P3E = 'P3 · Frases condicionales', P3F = 'P3 · Tudo y todo', P3G = 'P3 · Superlativo y comparativos',
+  P3H = 'P3 · Futuro do subjuntivo', P3I = 'P3 · Expresiones con partes del cuerpo',
+  X1 = 'Libro · Imperativo y demostrativos', X2 = 'Libro · Pronombres, -air y relativos', X3 = 'Extra · Tiempos compuestos';
+const S = [
+ [P1A,'Ela ___ médica.','ser','é',['está','fica','tem'],'Profesión → ser.'],
+ [P1A,'Hoje eu ___ muito cansado.','estar','estou',['sou','tenho','fico'],'Estado pasajero → estar.'],
+ [P1A,'A festa ___ na casa da Ana.','ser','é',['está','tem','fica'],'Eventos: ser indica dónde tiene lugar (como en español "la fiesta es en...").'],
+ [P1A,'O café ___ frio, vou esquentar.','estar','está',['é','fica','tem'],'Estado del momento → estar.'],
+ [P1A,'Nós ___ colombianos.','ser','somos',['estamos','ficamos','temos'],'Nacionalidad → ser.'],
+ [P1A,'Eu não ___ ir hoje, tenho aula.','poder','posso',['podo','pode','puedo'],'Poder es irregular en "eu": posso.'],
+ [P1A,'Você ___ samba?','curtir','curte',['curta','curti','curtes'],'Curtir es regular: eu curto, você curte, nós curtimos.'],
+ [P1A,'Nós ___ aula às sete.','ter','temos',['tenhemos','tem','têm'],'Ter: tenho, tem, temos, têm.'],
+ [P1A,'Eu ___ café, não chá.','preferir','prefiro',['prefero','prefere','prefiero'],'Preferir cambia la e por i solo en "eu": prefiro.'],
+ [P1C,'Amanhã eu ___ cedo para pegar o voo.','acordar','acordarei',['acordaria','acordei','acordava'],'Futuro do presente. En el habla diaria también: "vou acordar".'],
+ [P1C,'No próximo ano nós ___ português fluentemente.','falar','falaremos',['falaríamos','falávamos','falemos'],'Hecho futuro (no próximo ano) → futuro do presente.'],
+ [P1C,'Daqui a dez anos eu ___ quarenta anos.','fazer','farei',['faria','fiz','faça'],'Futuro irregular: fazer → farei. "Fazer anos" = cumplir años.'],
+ [P1C,'Nós ___ a verdade amanhã na reunião.','dizer','diremos',['disséssemos','dissemos','dissermos'],'Futuro irregular: dizer → direi, diremos.'],
+ [P1C,'Amanhã eu ___ para Recife.','viajar (futuro imediato)','vou viajar',['fui viajar','viajei','viajava'],'Futuro imediato: ir en presente + infinitivo.'],
+ [P1C,'Comprei dois ___ na padaria.','pão','pães',['pãos','pões','pãoes'],'Plural de -ão: hay tres formas (pães, irmãos, lições). Pão → pães.'],
+ [P1C,'Tenho três ___.','irmão','irmãos',['irmões','irmães','irmãoes'],'Irmão → irmãos.'],
+ [P1C,'Os ___ de Bogotá são ótimos.','hotel','hotéis',['hotels','hoteles','hotéus'],'Palabras en -el: hotel → hotéis, papel → papéis.'],
+ [P1C,'Precisamos de mais ___ nesta sala.','luz','luzes',['luzs','luzis','luz'],'Palabras en -z, -r, -s: se agrega -es.'],
+ [P1C,'Conheci dois ___ na festa.','alemão','alemães',['alemãos','alemões','alemãoes'],'Alemão → alemães (como pão → pães).'],
+ [P1C,'As ___ estão na mesa.','lição','lições',['lição','liçãos','liçães'],'Lição → lições (como avião → aviões).'],
+ [P1B,'Eu moro ___ Bogotá.','em','em',['na','no','a'],'Ciudades normalmente sin artículo: em Bogotá, em São Paulo (pero "no Rio de Janeiro").'],
+ [P1B,'Ela mora ___ Brasil.','em','no',['em','na','ao'],'O Brasil lleva artículo masculino: em + o = no.'],
+ [P1B,'Vamos ___ praia no sábado?','a','à',['da','ao','nos'],'Ir a + a praia = à (crase).'],
+ [P1B,'Este livro é ___ professora.','de','da',['do','de','na'],'De + a = da.'],
+ [P1B,'Passei ___ parque ontem.','por','pelo',['pela','por','ao'],'Por + o = pelo; por + a = pela.'],
+ [P1B,'Gosto muito ___ música brasileira.','de','da',['de','a','na'],'Gostar siempre lleva "de": gostar de + a = da.'],
+ [P1B,'O ônibus sai ___ 8 horas.','a','às',['as','a','nas'],'Hora exacta: a + as = às.'],
+ [P1B,'Trabalho de segunda ___ sexta.','a','a',['à','na','da'],'"De segunda a sexta": sin artículo, sin crase.'],
+ [P1B,'Ele chegou ___ aeroporto às 10h.','a','ao',['a','à','do'],'Norma: chegar a + o = ao. En el habla de Brasil también se oye "chegou no aeroporto".'],
+ [P1B,'Este presente é ___ você.','para','para',['por','em','a'],'Destinatario → para (en el habla: "pra").'],
+ [P1B,'Obrigado ___ ajuda!','por','pela',['por','para','da'],'Agradecer algo: obrigado por + a = pela.'],
+ [P1B,'Vou para o trabalho ___ ônibus.','de','de',['em','por','a'],'Medio de transporte: de ônibus, de carro, de avião (pero "a pé").'],
+ [P1B,'O livro está ___ mesa.','em','na',['em','no','a'],'Em + a = na.'],
+ [P1B,'Ela pensa muito ___ família.','em','na',['em','a','da'],'Pensar em (no "pensar de"): em + a = na.'],
+ [P2C,'Moro aqui ___ três anos.','haver','há',['a','por','desde'],'Tiempo transcurrido → há (del verbo haver).'],
+ [P2C,'Daqui ___ duas semanas vou viajar.','a','a',['há','por','em'],'Tiempo futuro o distancia → a: daqui a duas semanas.'],
+ [X1,'___ a janela, por favor.','abrir (você)','Abra',['Abrisse','Abrirá','Abriu'],'Imperativo con você = presente do subjuntivo: abra. En la calle también se oye "abre".'],
+ [X1,'Por favor, não ___ aqui.','fumar (você)','fume',['fumasse','fumará','fumou'],'Imperativo negativo con você: não + presente do subjuntivo.'],
+ [X1,'Crianças, ___ silêncio!','fazer (vocês)','façam',['fazem','fizessem','farão'],'Imperativo con vocês = presente do subjuntivo: façam.'],
+ [X1,'___ à praia amanhã!','ir (nós)','Vamos',['Vão','Fomos','Vá'],'Imperativo con nós: vamos (= "¡vamos a…!").'],
+ [X1,'___ paciência com ele.','ter (você)','Tenha',['Tivesse','Terá','Teve'],'Ter en imperativo: tenha (você), tenham (vocês).'],
+ [P2A,'Este é o carro do João. É o carro ___.','dele','dele',['dela','delas','deles'],'Dele = de ele. Se usa para no confundir con "seu".'],
+ [P2A,'Nós moramos aqui. Esta é a ___ casa.','nosso','nossa',['nosso','nossas','minhas'],'El posesivo concuerda con la cosa poseída: a nossa casa.'],
+ [P2A,'Ana, a ___ mãe é muito simpática!','seu (você)','sua',['seu','suas','dele'],'Con "você" el posesivo es seu/sua y concuerda con mãe.'],
+ [X1,'___ livro aqui na minha mão é ótimo.','este / esse / aquele','Este',['Aquele','Aquela','Esta'],'Cerca de quien habla → este/esta.'],
+ [X1,'Você vê ___ montanha lá longe?','este / esse / aquele','aquela',['esta','essa','aquele'],'Lejos de los dos (lá) → aquele/aquela.'],
+ [X1,'O que é ___ coisa que você tem aí?','este / esse / aquele','essa',['esta','aquele','este'],'Cerca de quien escucha (aí) → esse/essa.'],
+ [X1,'Eu gosto ___ ideia.','de + aquela','daquela',['de aquela','naquela','àquela'],'De + aquela = daquela; em + este = neste.'],
+ [P2B,'Ontem eu ___ ao cinema com meus amigos.','ir','fui',['ia','vou','iria'],'Acción puntual y terminada en un momento definido (ontem) → perfeito.'],
+ [P2B,'Quando eu era criança, ___ futebol todos os dias.','jogar','jogava',['joguei','jogo','jogaria'],'Hábito en el pasado (quando era criança, todos os dias) → imperfeito.'],
+ [P2B,'Eu ___ tomando banho quando o telefone tocou.','estar','estava',['estive','estou','esteja'],'Acción en curso interrumpida por otra → imperfeito (estava) + perfeito (tocou).'],
+ [P2B,'No sábado passado nós ___ uma pizza enorme.','comer','comemos',['comíamos','comeremos','comamos'],'Hecho concreto terminado. Ojo: en -ar/-er/-ir el "nós" del perfeito es igual al presente.'],
+ [P2B,'Antigamente as pessoas não ___ celular.','ter','tinham',['tiveram','têm','tenham'],'Descripción de una época (antigamente) → imperfeito.'],
+ [P2B,'Era meia-noite e ___ muito frio quando chegamos.','fazer','fazia',['fez','faz','fará'],'Descripción del escenario (hora, clima) → imperfeito.'],
+ [P2B,'Você ___ o filme que eu te recomendei?','ver','viu',['via','vê','veja'],'Pregunta sobre una acción terminada → perfeito.'],
+ [P2B,'De repente, alguém ___ na porta.','bater','bateu',['batia','bate','bata'],'"De repente" marca una acción puntual → perfeito.'],
+ [P2B,'Meu avô sempre ___ histórias antes de dormir.','contar','contava',['contou','conta','conte'],'Rutina repetida en el pasado → imperfeito.'],
+ [P2B,'Eu ___ o meu passaporte em casa e não pude viajar.','esquecer','esqueci',['esquecia','esqueço','esqueça'],'Hecho único que causa otra acción → perfeito.'],
+ [P2B,'Enquanto eu cozinhava, minha irmã ___ a mesa.','arrumar','arrumava',['arrumou','arruma','arrume'],'Dos acciones simultáneas en desarrollo (enquanto) → imperfeito en las dos.'],
+ [P2B,'Em 2019 eu ___ ao Brasil pela primeira vez.','viajar','viajei',['viajava','viajo','viaje'],'Fecha concreta y hecho único → perfeito.'],
+ [P2B,'Quando eu tinha 10 anos, ___ em uma casa com jardim.','morar','morava',['morei','moro','more'],'Situación de fondo en el pasado → imperfeito.'],
+ [P2B,'O que você ___ no fim de semana passado?','fazer','fez',['fazia','faz','faça'],'Período cerrado (fim de semana passado) → perfeito.'],
+ [P2B,'Boa tarde, eu ___ um café, por favor.','querer','queria',['quis','quisesse','quiser'],'Imperfeito de cortesía: "queria" suaviza un pedido, como "quería" en español.'],
+ [P2C,'Ontem ele ___ de ônibus para a aula.','vir','veio',['vinha','vem','viu'],'Vir en perfeito: vim, veio, viemos, vieram. ¡No confundir con viu (ver)!'],
+ [P2C,'Onde você ___ as chaves?','pôr (perfeito)','pôs',['pus','pois','pôr'],'Pôr en perfeito: pus (eu), pôs (você), pusemos, puseram.'],
+ [P2C,'Eu ___ do trabalho agora mesmo.','vir (presente)','venho',['vinho','vem','veio'],'Vir en presente: venho, vem, vimos, vêm.'],
+ [P2B,'Agora mesmo eu ___ português.','estudar','estou estudando',['estava estudando','estive estudando','estudava'],'Acción en curso ahora → estar + gerúndio.'],
+ [P3A,'Se eu tivesse dinheiro, ___ uma casa na praia.','comprar','compraria',['comprarei','comprei','compre'],'Hipótesis con "se + imperfeito do subjuntivo" → futuro do pretérito.'],
+ [P3A,'Você ___ me ajudar com isto, por favor?','poder','poderia',['pôde','pudesse','possa'],'Futuro do pretérito de cortesía en una petición.'],
+ [P3A,'Eu ___ com prazer, mas tenho que trabalhar.','ir','iria',['irei','for','fosse'],'Algo que no va a pasar por un obstáculo → futuro do pretérito.'],
+ [P3A,'O que você ___ no meu lugar?','fazer','faria',['fizer','faça','fizesse'],'Situación imaginaria (no meu lugar) → futuro do pretérito.'],
+ [P3A,'Se eu fosse você, eu ___ mais.','estudar','estudaria',['estudarei','estude','estudasse'],'Consejo con "se eu fosse você" → futuro do pretérito.'],
+ [P3B,'Espero que você ___ bem.','estar','esteja',['está','estivesse','estiver'],'"Espero que" (deseo) pide presente do subjuntivo.'],
+ [P3B,'É importante que nós ___ cedo.','chegar','cheguemos',['chegamos','chegássemos','chegarmos'],'Expresión impersonal + que → presente do subjuntivo. Ojo: g → gu antes de e.'],
+ [P3B,'Talvez ela ___ à festa.','vir','venha',['vem','vier','virá'],'"Talvez" antes del verbo → presente do subjuntivo.'],
+ [P3B,'Duvido que ele ___ a resposta.','saber','saiba',['sabe','souber','saberá'],'Duda (duvido que) → presente do subjuntivo. Saber → saiba.'],
+ [P3B,'Tomara que ___ sol amanhã.','fazer','faça',['faz','fizer','fará'],'"Tomara que" (ojalá) → presente do subjuntivo.'],
+ [P3B,'Quero que vocês ___ o exercício.','fazer','façam',['fazem','fizerem','fizessem'],'Querer que + otra persona → presente do subjuntivo.'],
+ [P3B,'Caso você ___ de ajuda, me avise.','precisar','precise',['precisa','precisar','precisasse'],'"Caso" pide presente do subjuntivo (no futuro, a diferencia de "se").'],
+ [P3B,'Não acho que ___ uma boa ideia.','ser','seja',['é','for','será'],'Opinión negada (não acho que) → subjuntivo.'],
+ [P3D,'Meu ___ é muito simpático.','médico','médico',['medico','medíco','mèdico'],'Proparoxítona (acento en la antepenúltima): siempre lleva tilde.'],
+ [P3D,'Eles ___ três filhos.','ter (eles)','têm',['tem','teem','tém'],'Circunflejo de plural: ele tem / eles têm; ele vem / eles vêm.'],
+ [P3D,'Elas ___ de São Paulo amanhã.','vir (elas)','vêm',['vem','veem','vém'],'Vêm (vir) ≠ veem (ver). Ele vem, eles vêm.'],
+ [P3D,'Minha ___ mora no Brasil.','avó / avô','avó',['avô','avo','ávo'],'Agudo = vocal abierta (avó, abuela); circunflejo = cerrada (avô, abuelo).'],
+ [P3D,'Ele ___ em casa agora.','estar','está',['esta','ésta','êsta'],'Oxítona terminada en -a: está. Sin tilde, "esta" es el demostrativo.'],
+ [P3G,'O Brasil é ___ a Colômbia.','grande (comparativo)','maior que',['mais grande que','mais maior que','tão grande que'],'Comparativos irregulares: grande → maior, pequeno → menor.'],
+ [P3G,'Este restaurante é ___ o outro.','bom (comparativo)','melhor que',['mais bom que','mais melhor que','bom que'],'Bom → melhor, mau/ruim → pior.'],
+ [P3G,'Minha irmã é tão alta ___ eu.','comparativo de igualdade','quanto',['que','de','do'],'Igualdad: tão + adjetivo + quanto (o como).'],
+ [P3G,'Minha casa é ___ a sua.','pequeno (comparativo)','menor que',['mais pequena que','mínima que','mais menor que'],'En Brasil: pequeno → menor que.'],
+ [P3G,'Ele é o aluno ___ inteligente da turma.','superlativo','mais',['muito','tão','bem'],'Superlativo relativo: o mais + adjetivo + de.'],
+ [P3G,'Essa foi a ___ comida da viagem!','bom (superlativo)','melhor',['mais boa','mais melhor','bonita'],'Superlativo de bom: o/a melhor.'],
+ [P3G,'O filme foi ___ , adorei!','muito bom','ótimo',['melhor','mais bom','péssimo'],'Superlativos absolutos irregulares: ótimo (muy bueno), péssimo (muy malo).'],
+ [P3E,'Se eu ___ rico, viajaria pelo mundo.','ser','fosse',['for','sou','seja'],'Hipótesis improbable → se + imperfeito do subjuntivo + futuro do pretérito.'],
+ [P3E,'Meus pais queriam que eu ___ medicina.','estudar','estudasse',['estude','estudar','estudo'],'Deseo en el pasado (queriam que) → imperfeito do subjuntivo.'],
+ [P3E,'Embora ___ cansado, ele foi trabalhar.','estar','estivesse',['estava','estiver','está'],'"Embora" siempre pide subjuntivo; en pasado → imperfeito do subjuntivo.'],
+ [P3E,'Ela fala como se ___ a chefe.','ser','fosse',['é','seja','for'],'"Como se" siempre va con imperfeito do subjuntivo.'],
+ [P3H,'Quando eu ___ férias no ano que vem, vou viajar.','ter','tiver',['tenho','tenha','tivesse'],'"Quando" + futuro → futuro do subjuntivo. ¡En español aquí usamos presente de subjuntivo!'],
+ [P3H,'Se você ___, me ligue amanhã.','poder','puder',['pudesse','possa','pôde'],'Condición posible en el futuro → se + futuro do subjuntivo (en español: "si puedes").'],
+ [P3H,'Assim que vocês ___, a gente começa.','chegar','chegarem',['cheguem','chegassem','chegaram'],'"Assim que" + acción futura → futuro do subjuntivo.'],
+ [P3H,'Se nós ___ agora, chegaremos a tempo.','sair','sairmos',['saímos','saíssemos','saiamos'],'Condición real en el futuro → se + futuro do subjuntivo.'],
+ [X2,'Ontem eu ___ da bicicleta.','cair','caí',['caiu','cai','cairei'],'Verbos en -air: eu caí, ele caiu (como sair: saí, saiu).'],
+ [X2,'Nós sempre ___ do trabalho às seis.','sair','saímos',['saimos','saem','sai'],'Sair: saio, sai, saímos, saem. La tilde de saímos rompe el diptongo.'],
+ [X2,'O que ___ os turistas ao Rio é a praia.','atrair','atrai',['atrae','atraí','atraem'],'Atrair conjuga como sair: atrai (no "atrae" como en español).'],
+ [X2,'Cuidado, você vai ___!','cair','cair',['cai','caia','caído'],'Después de ir (futuro imediato) va el infinitivo.'],
+ [X2,'Você viu a Maria? Sim, eu ___ vi ontem.','pronome oblíquo','a',['ela','lhe','o'],'Objeto directo femenino → a. En el habla de Brasil también "vi ela".'],
+ [X2,'Comprei os livros e ___ deixei na mesa.','pronome oblíquo','os',['eles','lhes','as'],'Objeto directo masculino plural → os.'],
+ [X2,'Vou ___ dar um presente (à minha mãe).','objeto indireto','lhe',['a','la','ela'],'Objeto indirecto (a alguien) → lhe / lhes.'],
+ [X2,'Eu ___ levanto às seis.','levantar-se','me',['se','te','nos'],'Verbo pronominal: eu me levanto, você se levanta, nós nos levantamos.'],
+ [X2,'Nós ___ divertimos muito na festa.','divertir-se','nos',['se','me','lhes'],'Divertir-se con nós → nos divertimos.'],
+ [X2,'Ela não ___ lembrou do meu aniversário.','lembrar-se','se',['lhe','me','a'],'Lembrar-se de algo: ela se lembrou.'],
+ [X2,'Ela ___.','telefonar + me (negación)','não me telefonou',['não telefonou-me','me não telefonou','não telefonou me'],'Colocación: las palabras negativas atraen el pronombre antes del verbo.'],
+ [X2,'Quem ___?','contar + te','te contou',['contou-te','contou te','te contou-te'],'Colocación: pronombres interrogativos (quem, o que) atraen el pronombre.'],
+ [X2,'Eu ___ amanhã.','ligar + te (futuro imediato)','vou te ligar',['ligar-te vou','vou ligarte','te ligar vou'],'En Brasil el pronombre va entre los dos verbos: vou te ligar.'],
+ [X2,'Esta é a casa ___ eu moro.','pronome relativo','onde',['que','quem','cujo'],'Lugar → onde (o "em que").'],
+ [X2,'O livro ___ comprei é ótimo.','pronome relativo','que',['onde','quem','cuja'],'Que: el relativo más común, para cosas y personas.'],
+ [X2,'A professora com ___ falei é brasileira.','pronome relativo','quem',['onde','cuja','o qual'],'Persona después de preposición → quem (o "a qual").'],
+ [X2,'O homem ___ carro foi roubado chamou a polícia.','pronome relativo','cujo',['que','quem','cuja'],'Posesión → cujo/cuja, concuerda con lo poseído (carro → cujo).'],
+ [P1A,'Eu ___ oito horas por noite.','dormir','durmo',['dormo','dorme','durme'],'Dormir: eu durmo, você dorme.'],
+ [P1A,'Eu ___ uma pizza toda sexta.','pedir','peço',['pido','pedo','pede'],'Pedir: eu peço (como medir: meço).'],
+ [X2,'Ele sempre ___ pela escada.','subir','sobe',['sube','subi','sobi'],'Subir: eu subo, você sobe, nós subimos, eles sobem.'],
+ [P1A,'Eu ___ música brasileira todo dia.','ouvir','ouço',['ouvo','oigo','ouve'],'Ouvir: eu ouço, você ouve.'],
+ [X2,'O ladrão ___ pela janela.','fugir (presente)','foge',['fuge','fuja','fugi'],'Fugir: eu fujo, você foge, eles fogem.'],
+ [X3,'Quando cheguei à estação, o trem já ___.','sair','tinha saído',['tem saído','tenha saído','terá saído'],'Pasado anterior a otro pasado → tinha + particípio.'],
+ [X3,'Ultimamente eu ___ muito.','trabalhar','tenho trabalhado',['tinha trabalhado','tenha trabalhado','terei trabalhado'],'Ter + particípio = algo repetido hasta hoy ("he estado trabajando"). ¡No equivale a "he trabajado"!'],
+ [X3,'Ela nunca ___ o mar antes daquela viagem.','ver','tinha visto',['tem visto','tenha visto','verá'],'Anterior a un momento del pasado (antes daquela viagem) → tinha + particípio.'],
+ [P3A,'Eu ___ de pedir um favor, se for possível.','gostar','gostaria',['gostasse','goste','gostar'],'Futuro do pretérito de cortesía: gostaria de…'],
+ [P3A,'No seu lugar, eu não ___ isso.','dizer','diria',['disser','diga','dissesse'],'Dizer en futuro do pretérito: diria (raíz dir-).'],
+ [P3A,'Nós ___ a sobremesa, mas o carro quebrou.','trazer','traríamos',['trazeríamos','trouxéssemos','trouxermos'],'¡Trampa! Trazer → trar-: traria, traríamos. "Trazeríamos" no existe.'],
+ [P3A,'Vocês ___ falar mais devagar, por favor?','poder','poderiam',['pudessem','puderem','possam'],'Pedido cortés → futuro do pretérito.'],
+ [P2A,'Falando com "tu": esta é a ___ casa?','teu / tua','tua',['teu','tuas','teus'],'Con "tu": teu/tua. Con "você": seu/sua.'],
+ [P2A,'Falando com "você": este é o ___ quarto?','seu / sua','seu',['sua','seus','suas'],'Con "você": seu/sua, concuerda con lo poseído (o quarto → seu).'],
+ [P2A,'Eles moram aqui. Esta é a casa ___.','deles','deles',['dele','dela','delas'],'Dele(s)/dela(s) aclaran de quién es: de eles → deles.'],
+ [P3G,'Esta é a cidade ___ bonita do Brasil.','superlativo','mais',['muito','tão','bem'],'Superlativo relativo: a mais bonita de…'],
+ [P3G,'A comida estava ___, ninguém comeu.','muito ruim','péssima',['pior','ótima','mais ruim'],'Superlativo absoluto de ruim/mau: péssimo.'],
+ [P3G,'O Rio é ___ cidade mais visitada do país.','superlativo','a',['o','uma','de'],'Superlativo relativo: artículo definido + mais + adjetivo.'],
+ [P3C,'Quero ___ café, por favor.','mas / mais / más','mais',['mas','más','mais de'],'Mais = más (cantidad). Mas = pero. Más = malas (femenino plural de mau).'],
+ [P3C,'Estudei muito, ___ não passei na prova.','mas / mais / más','mas',['mais','más','porém de'],'Mas = pero (oposición).'],
+ [P3C,'Elas não são pessoas ___, só estão cansadas.','mas / mais / más','más',['mas','mais','maus'],'Más = femenino plural de mau (malo): pessoas más.'],
+ [P3C,'Não é ótimo, ___ também não é ruim.','mas / mais / más','mas',['mais','más','mau'],'Mas = pero.'],
+ [P3C,'Recebemos notícias ___ hoje: o voo foi cancelado.','mas / mais / más','más',['mas','mais','maus'],'Notícias (femenino plural) → más.'],
+ [P3C,'Eu ___ que o Brasil é um país incrível.','opinión','acho',['acha','achar','acho de'],'Para opinar: eu acho que, eu penso que, na minha opinião.'],
+ [P3C,'Na minha ___, o filme foi muito longo.','opinión','opinião',['opinion','opinhão','pensamento de'],'Na minha opinião = en mi opinión.'],
+ [P3C,'Do meu ponto de ___, isso não é justo.','opinión','vista',['olho','visão','ver'],'Do meu ponto de vista = desde mi punto de vista.'],
+ [P3C,'Eu concordo ___ você.','opinión','com',['de','a','em'],'Concordar com alguém (no "concordar de").'],
+ [P3C,'Eu discordo ___ essa ideia.','opinión','dessa',['com essa','a essa','essa'],'Discordar de: discordo de + essa = dessa.'],
+ [P3B,'Vou explicar de novo para que vocês ___.','entender','entendam',['entendem','entenderem','entendessem'],'"Para que" siempre pide subjuntivo.'],
+ [P3B,'Vamos voltar antes que ___.','chover','chova',['chove','chover','chovesse'],'"Antes que" + presente do subjuntivo.'],
+ [P3B,'Vou à praia, a não ser que ___ frio.','fazer','faça',['faz','fizer','fizesse'],'"A não ser que" (a menos que) + subjuntivo.'],
+ [P3B,'Pode sair, contanto que ___ cedo.','voltar','volte',['volta','voltar','voltasse'],'"Contanto que" (siempre que) + presente do subjuntivo.'],
+ [P3B,'Ainda que ___ cansada, ela vai à festa.','estar','esteja',['está','estiver','estivesse'],'"Ainda que" (aunque) + presente do subjuntivo.'],
+ [P3D,'Em português, "polícia" se pronuncia ___.','sílaba tónica','po-LÍ-cia',['po-li-CÍ-a','PO-li-cia','po-li-ci-A'],'Heterotónica: en español "po-li-CÍ-a", en portugués "po-LÍ-cia".'],
+ [P3D,'Em português, "academia" se pronuncia ___.','sílaba tónica','a-ca-de-MI-a',['a-ca-DE-mia','A-ca-de-mia','a-CA-de-mia'],'Heterotónica: en portugués el acento cae en "mi".'],
+ [P3D,'Em português, "alergia" se pronuncia ___.','sílaba tónica','a-ler-GI-a',['a-LER-gia','A-ler-gia','a-ler-gi-A'],'Heterotónica: como "academia", "anemia", "democracia".'],
+ [P3D,'Em português, "oceano" se pronuncia ___.','sílaba tónica','o-ce-A-no',['o-CE-a-no','O-ce-a-no','o-ce-a-NO'],'Heterotónica: en español "o-CÉ-a-no".'],
+ [P3D,'Em português, "nível" se pronuncia ___.','sílaba tónica','NÍ-vel',['ni-VEL','ni-VÉL','NI-vél'],'Heterotónica: paroxítona terminada en -l, lleva tilde.'],
+ [P3D,'Em português, "cérebro" se pronuncia ___.','sílaba tónica','CÉ-re-bro',['ce-RE-bro','ce-re-BRO','CE-RE-bro'],'Heterotónica: proparoxítona en portugués.'],
+ [P3D,'Em português, "limite" se pronuncia ___.','sílaba tónica','li-MI-te',['LÍ-mi-te','li-mi-TE','LI-mi-té'],'Heterotónica: en español "LÍ-mi-te".'],
+ [P3D,'Em português, "democracia" se pronuncia ___.','sílaba tónica','de-mo-cra-CI-a',['de-mo-CRA-cia','DE-mo-cra-cia','de-MO-cra-cia'],'Heterotónica: las palabras en -cia con "i" tónica (democracia, burocracia).'],
+ [P3F,'___ está bem, não se preocupe.','tudo / todo','Tudo',['Todo','Toda','Todos'],'Tudo = todo (invariable, "todas las cosas"). No va antes de un sustantivo.'],
+ [P3F,'Eu comi ___ o bolo sozinho.','tudo / todo','todo',['tudo','toda','todos'],'Todo + o + sustantivo = el … entero. "Todo o bolo".'],
+ [P3F,'Eu vou à academia ___ os dias.','tudo / todo','todos',['tudo','todo','todas'],'Todos os dias = cada día.'],
+ [P3F,'___ mundo gosta de samba.','tudo / todo','Todo',['Tudo','Toda','Todos'],'"Todo mundo" = todo el mundo, todos.'],
+ [P3F,'Muito obrigado por ___!','tudo / todo','tudo',['todo','toda','todos'],'Tudo es pronombre: "por tudo" = por todo.'],
+ [P3F,'Ela trabalhou a semana ___.','tudo / todo','toda',['tudo','todo','todas'],'"A semana toda" = toda la semana. Concuerda con semana.'],
+ [P3F,'Ela sabe ___ sobre o Brasil.','tudo / todo','tudo',['todo','toda','todos'],'Saber tudo = saberlo todo.'],
+ [P3H,'Quem ___ pode participar.','querer','quiser',['quer','queira','quisesse'],'"Quem" + futuro → futuro do subjuntivo: quem quiser.'],
+ [P3H,'Enquanto eu ___ saúde, vou trabalhar.','ter','tiver',['tenho','tenha','tivesse'],'"Enquanto" con valor futuro → futuro do subjuntivo.'],
+ [P3H,'Depois que vocês ___ o exercício, podem sair.','fazer','fizerem',['fazem','façam','fizessem'],'"Depois que" + futuro → futuro do subjuntivo.'],
+ [P3H,'Quando nós ___ o resultado, vamos comemorar.','ver','virmos',['vermos','viermos','vemos'],'¡Trampa! Ver en futuro do subjuntivo: vir, virmos (de "viram"). "Vermos" no existe.'],
+ [P3H,'Se eu ___ sal demais, a comida fica ruim.','pôr','puser',['pôr','ponha','pusesse'],'Pôr → puseram → puser.'],
+ [P3H,'Se você ___ amanhã, a gente sai para jantar.','vir','vier',['vir','venha','viesse'],'Vir → vieram → vier. (Vir de "ver" es otra cosa.)'],
+ [P3H,'Espero que você ___ amanhã.','vir','venha',['vier','vem','viesse'],'Presente vs futuro do subjuntivo: "espero que" pide presente (venha); "se/quando" piden futuro (vier).'],
+ [P3H,'Sempre que eu ___ ao Brasil, como feijoada.','ir','vou',['for','vá','fosse'],'Hábito real (sempre que…, siempre) → presente do indicativo, no subjuntivo.'],
+ [P3H,'Quando ela ___ em casa, sempre liga para a mãe.','chegar','chega',['chegar','chegue','chegasse'],'Rutina (sempre) → presente do indicativo. Para un hecho futuro sería "quando ela chegar".'],
+ [P3H,'Quando eu ___ no Brasil no ano que vem, vou visitar o Rio.','estar','estiver',['estou','esteja','estivesse'],'Hecho futuro (no ano que vem) → futuro do subjuntivo.'],
+ [P3E,'Se eu não te ___ tanto assim, iria embora.','amar','amasse',['amar','ame','amaria'],'Condicional irreal: se + imperfeito do subjuntivo + futuro do pretérito.'],
+ [P3E,'Se nós ___ mais tempo, viajaríamos mais.','ter','tivéssemos',['tivermos','temos','teríamos'],'Se + imperfeito do subjuntivo (tivéssemos) → futuro do pretérito.'],
+ [P3E,'Se você ___ cedo amanhã, a gente pega o primeiro ônibus.','acordar','acordar',['acordasse','acorde','acordaria'],'Condición posible en el futuro: se + futuro do subjuntivo + presente/futuro.'],
+ [P3E,'Se ele ___ a verdade, eu ficaria muito feliz.','dizer','dissesse',['disser','diga','diria'],'Hipótesis: se + dissesse → ficaria.'],
+ [P3I,'Esse carro custou os olhos da ___.','expresión','cara',['mão','cabeça','boca'],'Custar os olhos da cara = costar un ojo de la cara.'],
+ [P3I,'Ele fala pelos ___, ninguém consegue falar.','expresión','cotovelos',['joelhos','dedos','ombros'],'Falar pelos cotovelos = hablar hasta por los codos.'],
+ [P3I,'Ela deu com a língua nos ___ e contou o segredo.','expresión','dentes',['olhos','lábios','dedos'],'Dar com a língua nos dentes = irse de la lengua.'],
+ [P3I,'Fique de ___ nas crianças enquanto eu cozinho.','expresión','olho',['mão','pé','cabeça'],'Ficar de olho = vigilar, estar pendiente.'],
+ [P3I,'Ele nunca paga nada, é muito mão de ___.','expresión','vaca',['ferro','pau','cachorro'],'Mão de vaca = tacaño.'],
+ [P3I,'Ele mentiu sem vergonha nenhuma, que cara de ___!','expresión','pau',['vaca','pedra','ferro'],'Cara de pau = descarado, sinvergüenza.'],
+ [P3I,'Quando me disseram o preço, eu torci o ___.','expresión','nariz',['braço','pé','pescoço'],'Torcer o nariz = mostrar desagrado.'],
+ [P3I,'Você pode me dar uma ___ com a mudança?','expresión','mão',['perna','cabeça','orelha'],'Dar uma mão = echar una mano, ayudar.'],
+ [P2C,'Onde ___ o banheiro, por favor?','ficar','fica',['faz','vem','põe'],'Ficar = estar ubicado: "Onde fica…?".'],
+ [P2C,'Essa camisa ___ ótima em você!','ficar','fica',['faz','vem','dá'],'Ficar = quedar (bien o mal) una prenda.'],
+ [P2C,'Ela ___ muito triste com a notícia.','ficar','ficou',['fez','pôs','deu'],'Ficar + adjetivo = ponerse, quedarse (cambio de estado).'],
+ [P2C,'Ela ___ uma ideia nova na reunião ontem.','propor','propôs',['propus','propós','propõe'],'Los derivados de pôr conjugan igual: pôs → propôs, compôs, supôs.'],
+ [P2C,'Eu ___ que sim, mas não tenho certeza.','supor','suponho',['supo','supono','supôs'],'Supor como pôr: eu ponho → eu suponho.'],
+ [P2C,'Isso não me ___.','convir','convém',['convem','convêm','conviu'],'Derivados de vir: vem → convém, intervém (con tilde por ser oxítonas en -em).'],
+ [P2C,'Eles sempre ___ nas discussões.','intervir','intervêm',['intervem','intervém','intervindo'],'Plural: eles vêm → eles intervêm.'],
+];
+
+// ---------- Datos: vocabulario [portugués, español, nota] ----------
+const V = {
+ 'Cuerpo (expresiones)': [['custar os olhos da cara','costar un ojo de la cara',''],['falar pelos cotovelos','hablar hasta por los codos',''],['dar com a língua nos dentes','irse de la lengua',''],['ficar de olho','vigilar, estar pendiente',''],['mão de vaca','tacaño',''],['cara de pau','descarado, sinvergüenza',''],['torcer o nariz','mostrar desagrado',''],['dar uma mão','echar una mano',''],['pé de chinelo','persona de poca categoría','Del Caderno P3, unidad 3.'],['com a mão na massa','con las manos en la masa',''],['de orelha em pé','alerta, desconfiado',''],['dor de cotovelo','celos (tras una ruptura)',''],['lavar as mãos','desentenderse de algo',''],['estar com a cabeça nas nuvens','estar distraído, en las nubes','']],
+ 'Frutas tropicales': [['caju','marañón',''],['maracujá','maracuyá',''],['graviola','guanábana',''],['goiaba','guayaba',''],['mamão','papaya',''],['abacaxi','piña',''],['açaí','asaí',''],['cupuaçu','copoazú',''],['jaca','yaca, jackfruit',''],['jabuticaba','jabuticaba (fruta morada que crece en el tronco)',''],['acerola','acerola',''],['carambola','carambola',''],['pitanga','pitanga, cereza de Cayena',''],['manga','mango','En portugués también es la manga de la camisa.']],
+'Heterotónicas': [['polícia','policía','Se dice po-LÍ-cia.'],['academia','academia, gimnasio','Se dice a-ca-de-MI-a.'],['alergia','alergia','Se dice a-ler-GI-a.'],['anemia','anemia','Se dice a-ne-MI-a.'],['democracia','democracia','Se dice de-mo-cra-CI-a.'],['burocracia','burocracia','Se dice bu-ro-cra-CI-a.'],['oceano','océano','Se dice o-ce-A-no.'],['nível','nivel','Se dice NÍ-vel.'],['cérebro','cerebro','Se dice CÉ-re-bro.'],['limite','límite','Se dice li-MI-te.'],['elogio','elogio','Se dice e-lo-GI-o.'],['epidemia','epidemia','Se dice e-pi-de-MI-a.']],
+ 'Sonido /lh/': [['filho','hijo','"lh" suena parecido a la "ll" de "llave" pronunciada como "li": fi-lho.'],['trabalho','trabajo',''],['mulher','mujer',''],['olho','ojo',''],['julho','julio',''],['melhor','mejor',''],['folha','hoja',''],['ilha','isla',''],['abelha','abeja',''],['velho','viejo',''],['palhaço','payaso',''],['orelha','oreja','']],
+ 'Sonidos nh, ão y õe': [['vinho','vino','"nh" suena como la ñ.'],['banheiro','baño',''],['amanhã','mañana',''],['caminho','camino',''],['senhora','señora',''],['sonho','sueño',''],['pão','pan','"ão" es nasal, como "aun" por la nariz.'],['mão','mano',''],['coração','corazón',''],['irmão','hermano',''],['lições','lecciones',''],['canções','canciones','']],
+ 'Falsos amigos': [['esquisito','raro, extraño','No es "exquisito" (eso es "delicioso").'],['polvo','pulpo','"Polvo" en español = pó, poeira.'],['largo','ancho','"Largo" en español = comprido.'],['borracha','goma de borrar','Borracho = bêbado.'],['apelido','apodo','Apellido = sobrenome.'],['oficina','taller mecánico','Oficina = escritório.'],['rato','ratón','Un rato = um momento.'],['embaraçada','avergonzada','Embarazada = grávida.'],['talher','cubierto (cuchara, tenedor)','Taller = oficina.'],['pelado','desnudo','Calvo = careca.'],['copo','vaso (para beber)','Un vaso de flores = vaso; copo de nieve = floco.'],['fechar','cerrar','Fecha = data.'],['presunto','jamón','Presunto en español = suposto.'],['brincar','jugar (niños)','Saltar = pular.'],['engraçado','gracioso, chistoso','Engrasado = engordurado.'],['acordar','despertar(se)','Acordar algo = combinar.'],['cadeira','silla','Cadera = quadril.'],['todavia','sin embargo','Todavía = ainda.'],['propina','soborno','Propina (al mesero) = gorjeta.']],
+ 'Trabajo': [['reunião','reunión',''],['prazo','plazo, fecha límite',''],['salário','salario',''],['chefe','jefe',''],['funcionário','empleado',''],['demitir','despedir',''],['currículo','hoja de vida',''],['vaga','vacante',''],['férias','vacaciones',''],['folga','día libre',''],['escritório','oficina',''],['planilha','hoja de cálculo',''],['bater o ponto','marcar la entrada',''],['carteira de trabalho','documento laboral','En Brasil registra el empleo formal.']],
+ 'Viaje': [['passagem','pasaje, tiquete',''],['bagagem','equipaje',''],['mala','maleta',''],['voo','vuelo',''],['embarque','abordaje',''],['hospedagem','alojamiento',''],['pousada','posada, hostal',''],['ida e volta','ida y vuelta',''],['atraso','retraso',''],['alfândega','aduana',''],['cardápio','menú, carta',''],['gorjeta','propina',''],['ponto de ônibus','parada de bus',''],['guichê','ventanilla','']],
+ 'Casa y ciudad': [['geladeira','nevera',''],['fogão','estufa, cocina',''],['pia','lavaplatos, lavamanos',''],['banheiro','baño',''],['quarto','habitación',''],['aluguel','arriendo',''],['vizinho','vecino',''],['prédio','edificio',''],['calçada','andén, acera',''],['quarteirão','cuadra, manzana',''],['sinal','semáforo',''],['lixo','basura',''],['chuveiro','ducha',''],['travesseiro','almohada','']],
+ 'Salud y cuerpo': [['dor de cabeça','dolor de cabeza',''],['resfriado','resfriado, gripa leve',''],['receita','receta (médica o de cocina)',''],['remédio','medicamento',''],['plano de saúde','seguro médico, EPS',''],['febre','fiebre',''],['tosse','tos',''],['joelho','rodilla',''],['ombro','hombro',''],['costas','espalda','Siempre en plural: "dor nas costas".'],['pescoço','cuello',''],['tornozelo','tobillo',''],['machucar','lastimar, herir',''],['grávida','embarazada','']],
+ 'Comida': [['feijão','frijol',''],['mandioca','yuca','También aipim o macaxeira según la región.'],['abacaxi','piña',''],['morango','fresa',''],['cenoura','zanahoria',''],['alho','ajo',''],['cebola','cebolla',''],['legumes','verduras',''],['sobremesa','postre',''],['lanche','merienda, onces',''],['café da manhã','desayuno',''],['almoço','almuerzo',''],['açougue','carnicería',''],['padaria','panadería','']],
+ 'Expresiones': [['Que legal!','¡Qué chévere!',''],['Beleza?','¿Todo bien?',''],['Tá bom.','Está bien.',''],['Fala sério!','¡No puede ser! / ¡No me digas!',''],['Valeu!','¡Gracias! / ¡Listo!',''],['Com licença','Con permiso',''],['Tanto faz','Da igual',''],['Pois é','Así es',''],['Dar um jeito','Arreglárselas',''],['Estar com saudade','Extrañar a alguien',''],['Pegar no pé','Fastidiar, estar encima',''],['Estar com pressa','Tener prisa',''],['De vez em quando','De vez en cuando',''],['Ainda bem','Menos mal','']],
+};
+
+// ---------- Guía ----------
+const G = {
+ pres:['Hábitos, verdades generales y lo que pasa ahora.','sempre, todo dia, às vezes, normalmente',['o · a · amos · am','o · e · emos · em','o · e · imos · em'],'Irregulares clave: sou, estou, tenho, vou, faço, posso, digo, trago, vejo, venho, dou, sei, ponho.'],
+ perf:['Acción terminada en un momento definido.','ontem, semana passada, em 2020, de repente, já',['ei · ou · amos · aram','i · eu · emos · eram','i · iu · imos · iram'],'El "nós" de -ar/-er/-ir es igual al presente: falamos. El contexto decide.'],
+ imp:['Hábitos del pasado, descripciones, acción en curso interrumpida y cortesía (queria).','antigamente, quando era criança, sempre, enquanto',['ava · ava · ávamos · avam','ia · ia · íamos · iam','ia · ia · íamos · iam'],'Solo cuatro irregulares: era (ser), tinha (ter), vinha (vir), punha (pôr).'],
+ fut:['Futuro formal o escrito. Hablando se prefiere ir + infinitivo.','amanhã, no próximo ano, daqui a, um dia',['infinitivo + ei · á · emos · ão','infinitivo + ei · á · emos · ão','infinitivo + ei · á · emos · ão'],'Irregulares: farei (fazer), direi (dizer), trarei (trazer).'],
+ cond:['Hipótesis, cortesía y futuro visto desde el pasado.','se eu fosse..., gostaria, poderia, no seu lugar',['infinitivo + ia · ia · íamos · iam','infinitivo + ia · ia · íamos · iam','infinitivo + ia · ia · íamos · iam'],'Mismas raíces irregulares que el futuro: faria, diria, traria.'],
+ psub:['Deseo, duda, emoción, necesidad u orden sobre otra persona.','espero que, é importante que, talvez, tomara que, duvido que, embora',['e · e · emos · em','a · a · amos · am','a · a · amos · am'],'Se forma desde el "eu" del presente sin -o: faço → faça, tenho → tenha.'],
+ isub:['Hipótesis con "se", deseos en el pasado y "como se".','se eu tivesse..., queria que, como se, embora (pasado)',['asse · asse · ássemos · assem','esse · esse · êssemos · essem','isse · isse · íssemos · issem'],'Se forma desde el "eles" del perfeito sin -ram: fizeram → fizesse.'],
+ fsub:['Condición o momento futuro después de quando, se, assim que, enquanto, depois que.','quando eu puder, se você quiser, assim que chegarmos',['ar · ar · armos · arem','er · er · ermos · erem','ir · ir · irmos · irem'],'No existe en el español de hoy: "cuando pueda" = "quando puder". Desde el "eles" del perfeito sin -am: fizeram → fizer.'],
+ impv:['Órdenes, pedidos e instrucciones (Unidade 4).','por favor, não..., vamos...',['fale · falemos · falem','coma · comamos · comam','abra · abramos · abram'],'Con você, nós y vocês se usa el presente do subjuntivo: faça, façamos, façam. En la calle se oye también la forma de tu: "fala", "abre".'],
+ irinf:['Futuro hablado, el más usado en Brasil.','amanhã, hoje à noite, semana que vem',['vou · vai · vamos · vão + infinitivo','',''],'Vou estudar, vai chover.'],
+ ger:['Acción en curso en este momento.','agora, neste momento, ainda',['estou · está · estamos · estão + -ando','-endo','-indo'],'En Brasil se usa el gerundio; en Portugal "estou a falar".'],
+ pcomp:['Acción repetida o continua desde el pasado hasta hoy.','ultimamente, nos últimos tempos, recentemente',['tenho · tem · temos · têm + -ado','-ido','-ido'],'Trampa: "tenho estudado" = "he estado estudiando". Para "he estudado" se usa el perfeito: "estudei".'],
+ mqp:['Pasado anterior a otro pasado.','quando cheguei, já..., antes de..., nunca... antes',['tinha · tinha · tínhamos · tinham + -ado','-ido','-ido'],'Participios irregulares: feito, dito, visto, vindo, posto, escrito, aberto, ganho, gasto, pago.'],
+};
+
+// ---------- Utilidades ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ');
+const bare = s => norm(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+const TN = Object.fromEntries(CONJ.TENSES.map(t => [t.k, t.n]));
+const isIrr = v => v.irr || v.chg;
+const vType = v => v.irr ? 'irregular' : v.chg ? 'irregular en presente' : 'regular';
+function fmt(inf, t, p) {
+  const x = CONJ.parts(inf, t, p); if (!x) return '—';
+  return x.kind === 'comp' ? `${esc(x.aux)} <span class="end">${esc(x.main)}</span>`
+    : x.kind === 'irr' ? `<span class="irr">${esc(x.full)}</span>`
+    : (x.kind === 'spell' ? `<span class="spell">${esc(x.stem)}</span>` : esc(x.stem)) + (x.end ? `<span class="end">${esc(x.end)}</span>` : '');
+}
+function why(inf, t, p) {
+  const x = CONJ.parts(inf, t, p);
+  if (x.kind === 'comp') return `Auxiliar <b>${esc(x.aux)}</b> + <b>${esc(x.main)}</b>.`;
+  if (x.kind === 'irr') return `Forma irregular: se memoriza. ${esc(G[t]?.[3] || '')}`;
+  if (!x.end) return `Igual al infinitivo: <b>${esc(inf)}</b>.`;
+  const base = ['fut', 'cond', 'fsub'].includes(t) ? 'Infinitivo' : 'Raíz';
+  return (x.kind === 'spell' ? 'Cambio ortográfico para mantener el sonido. ' : '') + `${base} <b>${esc(x.stem)}-</b> + terminación <b>-${esc(x.end)}</b>.`;
+}
+const crow = (inf, t) => [0, 1, 2, 3].filter(p => CONJ.form(inf, t, p) != null).map(p => `<i>${esc(CONJ.PERSONS[p][0])}</i> ${fmt(inf, t, p)}`).join(' · ');
+const store = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem('pt-p3') || '{}'); } catch (e) {} return d; })();
+store.ok ??= 0; store.best ??= 0; store.box ??= {}; store.miss ??= {}; store.topic ??= {};
+const track = (t, ok) => { const r = (store.topic[t] ??= [0, 0]); r[1]++; if (ok) r[0]++; };
+// Fallos guardados: cada uno sale de la lista tras 2 aciertos.
+const miss = k => { store.miss[k] = 2; };
+const hit = k => { if (k in store.miss && --store.miss[k] <= 0) delete store.miss[k]; };
+const missKeys = pre => Object.keys(store.miss).filter(k => k.startsWith(pre));
+const save = () => { try { localStorage.setItem('pt-p3', JSON.stringify(store)); } catch (e) {} stats(); };
+function stats() {
+  $('sOk').textContent = store.ok; $('sBest').textContent = store.best;
+  $('sKnown').textContent = Object.values(store.box).filter(b => b >= 5).length;
+  $('sMiss').textContent = Object.keys(store.miss).length;
+  if ($('xProg')) {
+    const rows = Object.entries(store.topic).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
+    $('xProg').innerHTML = rows.length ? rows.map(([t, [ok, tot]]) => { const r = ok / tot;
+      return `<div class="trow"><span>${esc(t)}</span><span class="tbar"><i style="width:${r * 100}%;background:${r >= .8 ? 'var(--green)' : r >= .5 ? 'var(--warn)' : 'var(--bad)'}"></i></span><b class="num">${Math.round(r * 100)}%</b></div>`; }).join('')
+      : '<p class="note">Aparece cuando practiques en Conjugar, Completar o el examen.</p>';
+  }
+  if ($('cRev')) { cErrList(); $('cRev').textContent = cf.rev ? 'Salir del repaso' : `Repasar mis fallos (${missKeys('c|').length})`; }
+  if ($('fRev')) $('fRev').textContent = `Mis fallos (${missKeys('s|').length})`;
+}
+function ttsCheck() {
+  try { const vs = speechSynthesis.getVoices(); if (vs.length && !vs.some(v => v.lang.startsWith('pt'))) $('ttsWarn').hidden = false; } catch (e) {}
+}
+try { speechSynthesis.onvoiceschanged = ttsCheck; } catch (e) {}
+function say(text, rate = .9) {
+  try {
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; u.rate = rate;
+    const v = speechSynthesis.getVoices().find(v => v.lang === 'pt-BR'); if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function chips(el, items, isOn, onTap) {
+  el.innerHTML = items.map(([k, label]) => `<button class="chip" data-k="${esc(k)}" aria-pressed="${isOn(k)}">${esc(label)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (b) { onTap(b.dataset.k); chips(el, items, isOn, onTap); } };
+}
+
+// ---------- Conjugar ----------
+const cf = { tenses: new Set(store.cT?.filter(k => TN[k]).length ? store.cT.filter(k => TN[k]) : ['cond', 'psub', 'isub', 'fsub']), pool: 'all', rev: false };
+let cq = null, cAnswered = false, cRun = null, cScore = 0, cHintN = 0, cStreak = 0;
+const cStreakShow = () => { $('cStreak').textContent = `racha ${cStreak} · mejor ${store.streak || 0}`; };
+function cNew() {
+  let v, t, p;
+  const pend = missKeys('c|').filter(k => CONJ.BY[k.split('|')[1]]);
+  if (cf.rev && pend.length) {
+    const opts = pend.length > 1 && cq ? pend.filter(k => k !== cq.key) : pend;
+    const [, inf, tk, pp] = pick(opts).split('|'); v = CONJ.BY[inf]; t = tk; p = +pp;
+  } else {
+    if (cf.rev) { cf.rev = false; stats(); }
+    const verbs = CONJ.VERBS.filter(v => cf.pool === 'all' || (cf.pool === 'der' ? v.der : cf.pool === 'irr' ? isIrr(v) : !isIrr(v)));
+    v = cf.pool === 'all' && Math.random() < .5 ? pick(verbs.filter(isIrr)) : pick(verbs); t = pick([...cf.tenses]); p = t === 'impv' ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4);
+  }
+  cq = { v, t, p, pron: t === 'impv' ? ['', 'você', 'nós', 'vocês'][p] : pick(CONJ.PERSONS[p]), ans: CONJ.form(v.inf, t, p), key: `c|${v.inf}|${t}|${p}` };
+  $('cVerb').textContent = v.inf; $('cEs').textContent = v.es;
+  $('cTense').textContent = TN[t]; $('cType').textContent = cf.rev ? 'repaso de fallos' : vType(v);
+  $('cPron').textContent = cq.pron + ' …';
+  $('cIn').value = ''; $('cFb').textContent = ''; $('cFb').className = 'fb'; cAnswered = false;
+  $('cCheck').textContent = 'Comprobar'; $('cSay').disabled = true; $('cHint').disabled = false; cHintN = 0; cStreakShow();
+}
+function cCheck() {
+  if (cAnswered) return cNew(), $('cIn').focus();
+  const got = $('cIn').value; if (!got.trim()) return;
+  const fb = $('cFb'); cAnswered = true; $('cCheck').textContent = 'Siguiente'; $('cSay').disabled = false; $('cHint').disabled = true;
+  const { v: { inf }, t, p } = cq, f = fmt(inf, t, p), w = why(inf, t, p), row = `<div class="crow">${crow(inf, t)}</div>`;
+  if (norm(got) === norm(cq.ans)) {
+    if (!cHintN && ++cStreak > (store.streak || 0)) store.streak = cStreak;
+    fb.className = 'fb ok'; fb.innerHTML = `${cHintN ? 'Correcto (con pista)' : 'Correcto'}: ${esc(cq.pron)} ${f}<small>${w}</small>`; store.ok++; hit(cq.key); track('Conjugación · ' + TN[cq.t], true); if (cRun) cScore++, $('cScore').textContent = cScore; save();
+  } else if (bare(got) === bare(cq.ans)) {
+    cStreak = 0; fb.className = 'fb almost'; fb.innerHTML = `Casi: revisa los acentos → <b>${f}</b><small>No suma punto; queda para repasar. ${w}</small>${row}`; miss(cq.key); track('Conjugación · ' + TN[cq.t], false); save();
+  } else {
+    cStreak = 0; fb.className = 'fb no'; fb.innerHTML = `Era <b>${esc(cq.pron)} ${f}</b><small>Escribiste: ${esc(got)}. ${w}</small>${row}`;
+    miss(cq.key); track('Conjugación · ' + TN[cq.t], false); save();
+  }
+  cStreakShow();
+}
+function cErrList() {
+  const ks = missKeys('c|').filter(k => CONJ.BY[k.split('|')[1]]);
+  $('cErrs').innerHTML = ks.length ? ks.slice(-8).reverse().map(k => { const [, inf, t, p] = k.split('|');
+    return `<li><span>${esc(inf)} · ${esc(CONJ.PERSONS[p][0])} · ${esc(TN[t])}</span><b>${esc(CONJ.form(inf, t, +p))}</b></li>`; }).join('') + (ks.length > 8 ? `<li class="note">y ${ks.length - 8} más</li>` : '')
+    : '<li class="note">Aquí aparecen las formas que fallas.</li>';
+  $('cRev').disabled = !ks.length && !cf.rev;
+}
+function cStart() {
+  if (cRun) return;
+  let left = 60; cScore = 0; $('cScore').textContent = 0; $('cMode').textContent = 'Ronda en curso';
+  $('cStart').disabled = true; $('cBar').style.width = '100%'; cNew(); $('cIn').focus();
+  const clk = () => { $('cClock').hidden = false; $('cClock').textContent = `⏱ ${left} s · ${cScore} aciertos`; }; clk();
+  cRun = setInterval(() => {
+    left--; $('cTime').textContent = left; clk(); $('cBar').style.width = (left / 60 * 100) + '%';
+    if (left <= 0) {
+      clearInterval(cRun); cRun = null; $('cStart').disabled = false; $('cStart').textContent = 'Otra ronda';
+      const rec = cScore > store.best; if (rec) store.best = cScore; save();
+      $('cMode').textContent = rec ? `¡Nuevo récord: ${cScore}!` : `Terminado: ${cScore} aciertos`;
+      $('cTime').textContent = 60; $('cClock').hidden = true;
+    }
+  }, 1000);
+}
+const tenseItems = CONJ.TENSES.map(t => [t.k, t.n.replace(' (presente contínuo)', '').replace('Futuro do pretérito (condicional)', 'Futuro do pretérito').replace(' (você, nós, vocês)', '')]);
+const SHORT = { pres: 'Presente', perf: 'Perfeito', imp: 'Imperfeito', fut: 'Futuro do presente', cond: 'Futuro do pretérito', psub: 'Presente', isub: 'Imperfeito', fsub: 'Futuro', impv: 'Imperativo', irinf: 'Ir + infinitivo', ger: 'Estar + gerúndio', pcomp: 'Perfeito composto', mqp: 'Mais-que-perfeito' };
+function tGroups(el, isOn, onTap) {
+  const gs = [...new Set(CONJ.TENSES.map(t => t.g))], tap = k => { onTap(k); tGroups(el, isOn, onTap); };
+  el.innerHTML = gs.map(g => `<div><p class="lbl">${esc(g)}</p><div class="chips"></div></div>`).join('');
+  el.querySelectorAll('.chips').forEach((c, i) => chips(c, CONJ.TENSES.filter(t => t.g === gs[i]).map(t => [t.k, SHORT[t.k]]), isOn, tap));
+}
+tGroups($('cTenses'), k => cf.tenses.has(k), k => { if (cf.tenses.has(k) && cf.tenses.size > 1) cf.tenses.delete(k); else cf.tenses.add(k); store.cT = [...cf.tenses]; save(); if (!cRun) cNew(); });
+chips($('cPool'), [['all', 'Todos'], ['reg', 'Regulares'], ['irr', 'Irregulares'], ['der', 'Derivados de vir y pôr']], k => cf.pool === k, k => { cf.pool = k; cNew(); });
+function keys(el, i) {
+  el.innerHTML = 'á â ã à ç é ê í ó ô õ ú'.split(' ').map(c => `<button type="button" aria-label="Insertar ${c}">${c}</button>`).join('');
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const s = i.selectionStart ?? i.value.length;
+    i.value = i.value.slice(0, s) + b.textContent + i.value.slice(i.selectionEnd ?? s); i.focus(); i.setSelectionRange(s + 1, s + 1);
+  };
+}
+keys($('cKeys'), $('cIn'));
+$('cHint').onclick = () => {
+  const x = CONJ.parts(cq.v.inf, cq.t, cq.p), half = w => w.slice(0, Math.ceil(w.length / 2)) + '…';
+  cHintN++;
+  const h = x.kind === 'comp' ? (cHintN < 2 ? `Auxiliar: «${x.aux}»` : `«${x.aux} ${half(x.main)}»`)
+    : x.kind === 'irr' ? (cHintN < 2 ? `Es irregular: empieza por «${x.full.slice(0, 2)}…»` : `«${half(x.full)}»`)
+    : !x.end ? 'Es igual al infinitivo.'
+    : cHintN < 2 ? `Termina en «-${x.end}»` : `«${x.stem}» + «-${x.end}»`;
+  $('cFb').className = 'fb almost'; $('cFb').innerHTML = esc(h) + '<small>Con pista no suma a la racha.</small>';
+  if (cHintN >= 2) $('cHint').disabled = true;
+  $('cIn').focus();
+};
+$('cCheck').onclick = cCheck; $('cSkip').onclick = () => { cNew(); $('cIn').focus(); };
+$('cIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cCheck(); } });
+$('cSay').onclick = () => say(`${cq.pron} ${cq.ans}`);
+$('cStart').onclick = cStart;
+$('cRev').onclick = () => { cf.rev = !cf.rev; stats(); cNew(); $('cIn').focus(); };
+
+// ---------- Completar ----------
+const TOPICS = [P3A, P3B, P3C, P3D, P3E, P3F, P3G, P3H, P3I, P2A, P2B, P2C, P1A, P1B, P1C, X1, X2, X3];
+const ff = new Set(TOPICS.filter(t => t.startsWith('P3')));
+let fDeck = [], fI = 0, fR = 0, fW = 0, fDone = false, fRevMode = false, fWrite = !!store.fWrite;
+const isVerbS = s => /^\S+(ar|er|ir|or|ôr)$/.test(s[2]);
+const sKey = s => 's|' + s[1];
+function fBuild() { fRevMode = false; const d = S.filter(s => ff.has(s[0])), v = d.filter(isVerbS); fDeck = shuffle(fWrite && v.length ? v : d); fI = 0; fShow(); }
+function fRevBuild() {
+  const ks = new Set(missKeys('s|')), d = shuffle(S.filter(s => ks.has(sKey(s))));
+  if (!d.length) { if (fRevMode) fBuild(); $('fFb').className = 'fb ok'; $('fFb').textContent = '¡No tienes fallos pendientes en esta sección!'; return; }
+  fRevMode = true; fDeck = d; fI = 0; fShow(); $('fTopic').textContent = 'Repaso de fallos · ' + fDeck[0][0];
+}
+function fShow() {
+  const s = fDeck[fI % fDeck.length]; fDone = false;
+  $('fTopic').textContent = s[0]; $('fCount').textContent = `${fI % fDeck.length + 1} / ${fDeck.length}`;
+  $('fSent').innerHTML = esc(s[1]).replace('___', `<span class="gap" id="fGap">&nbsp;</span>`) + ` <span class="hint">(${esc(s[2])})</span>`;
+  if (fWrite && isVerbS(s)) {
+    $('fOpts').innerHTML = `<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:10px"><input type="text" id="fIn" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" lang="pt-BR" aria-label="Escribe el verbo conjugado" placeholder="Escribe el verbo conjugado"><div class="keys" id="fKeys"></div><div class="row"><button class="btn go" id="fCheck">Comprobar</button></div></div>`;
+    keys($('fKeys'), $('fIn'));
+    $('fIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); fDone ? $('fNext').click() : $('fCheck').click(); } };
+  } else $('fOpts').innerHTML = shuffle([s[3], ...s[4]]).map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  $('fFb').textContent = ''; $('fFb').className = 'fb'; $('fNext').disabled = true;
+}
+$('fOpts').onclick = e => {
+  if (fDone) return;
+  const s = fDeck[fI % fDeck.length]; let ok, near = false;
+  if (e.target.id === 'fCheck') {
+    const g = $('fIn').value; if (!g.trim()) return $('fIn').focus();
+    ok = norm(g) === norm(s[3]); near = !ok && bare(g) === bare(s[3]); $('fIn').readOnly = true; $('fCheck').disabled = true;
+  } else {
+    const b = e.target.closest('.opt'); if (!b) return; ok = b.dataset.o === s[3];
+    for (const o of $('fOpts').children) { o.disabled = true; if (o.dataset.o === s[3]) o.classList.add('right'); }
+    if (!ok) b.classList.add('wrong');
+  }
+  fDone = true;
+  $('fGap').textContent = s[3];
+  $('fFb').className = 'fb ' + (ok ? 'ok' : near ? 'almost' : 'no'); $('fFb').innerHTML = `${ok ? 'Correcto.' : near ? 'Casi: revisa las tildes → "' + esc(s[3]) + '".' : 'Era "' + esc(s[3]) + '".'}<small>${esc(s[5])}</small>`;
+  track(s[0], ok);
+  if (ok) { fR++; store.ok++; hit(sKey(s)); } else { fW++; miss(sKey(s)); }
+  save();
+  $('fRight').textContent = fR; $('fWrong').textContent = fW; $('fNext').disabled = false; if (!fWrite) $('fNext').focus();
+};
+$('fNext').onclick = () => { if (fRevMode) return fRevBuild(); fI++; if (fI % fDeck.length === 0) fDeck = shuffle(fDeck); fShow(); $('fIn')?.focus(); };
+$('fSay').onclick = () => { const s = fDeck[fI % fDeck.length], w = s[1].match(/"(.+?)" se pronuncia/); say(w ? w[1] : s[1].replace('___', s[3])); };
+const fChips = () => chips($('fTopics'), TOPICS.map(t => [t, t]), k => ff.has(k), k => { if (ff.has(k) && ff.size > 1) ff.delete(k); else ff.add(k); fBuild(); });
+fChips();
+chips($('fMode'), [['opt', 'Elegir opción'], ['write', 'Escribir el verbo']], k => (k === 'write') === fWrite, k => { fWrite = k === 'write'; store.fWrite = fWrite; save(); fBuild(); });
+$('fLvl').innerHTML = [['P3', 'Solo P3'], ['P2', 'Repaso P2'], ['P1', 'Repaso P1'], ['', 'Todo']].map(([k, l]) => `<button class="btn ghost" data-l="${k}">${l}</button>`).join('') + '<button class="btn" id="fRev"></button>';
+$('fLvl').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'fRev') return fRevBuild(); ff.clear(); TOPICS.filter(t => t.startsWith(b.dataset.l)).forEach(t => ff.add(t)); fChips(); fBuild(); };
+
+// ---------- Dictado ----------
+const DFR = 'Frases P3';
+const dOn = new Set(['Heterotónicas', 'Sonido /lh/', 'Sonidos nh, ão y õe']);
+let dq = null, dDone = false, dR = 0, dW = 0;
+const dClean = t => bare(t).replace(/[.,!?;:"¿¡()]/g, '').replace(/\s+/g, ' ').trim();
+function dNext(play) {
+  const pool = [...dOn].flatMap(k => k === DFR
+    ? S.filter(x => x[0].startsWith('P3') && x[0] !== P3D).map(x => ({ src: k, pt: x[1].replace('___', x[3]), es: '' }))
+    : V[k].map(c => ({ src: k, pt: c[0], es: c[1] })));
+  const prev = dq; dq = pick(pool); if (prev && dq.pt === prev.pt && pool.length > 1) return dNext(play);
+  dDone = false; $('dSrc').textContent = dq.src; $('dIn').value = ''; $('dFb').className = 'fb'; $('dFb').innerHTML = '';
+  if (play) { say(dq.pt); $('dIn').focus(); }
+}
+function dCheck() {
+  if (dDone) return dNext(true);
+  const g = $('dIn').value; if (!g.trim()) return;
+  const exact = norm(g).replace(/[.,!?;:"¿¡()]/g, '').trim() === norm(dq.pt).replace(/[.,!?;:"¿¡()]/g, '').trim(), near = !exact && dClean(g) === dClean(dq.pt);
+  const fb = $('dFb'), tail = dq.es ? ` <small>${esc(dq.es)}</small>` : '';
+  if (exact) { fb.className = 'fb ok'; fb.innerHTML = `Correcto: <b>${esc(dq.pt)}</b>${tail}`; dR++; store.ok++; }
+  else { fb.className = near ? 'fb almost' : 'fb no'; fb.innerHTML = `${near ? 'Casi: revisa las tildes' : 'Era'} → <b>${esc(dq.pt)}</b>${tail}`; dW++; }
+  track('Dictado · ' + dq.src, exact); save(); dDone = true;
+  $('dRight').textContent = dR; $('dWrong').textContent = dW;
+}
+chips($('dSrcs'), [...Object.keys(V), DFR].map(k => [k, k]), k => dOn.has(k), k => { if (dOn.has(k) && dOn.size > 1) dOn.delete(k); else dOn.add(k); dNext(false); });
+keys($('dKeys'), $('dIn'));
+$('dPlay').onclick = () => { say(dq.pt); $('dIn').focus(); };
+$('dSlow').onclick = () => { say(dq.pt, .6); $('dIn').focus(); };
+$('dCheck').onclick = dCheck; $('dSkip').onclick = () => dNext(true);
+$('dIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); dCheck(); } });
+
+// ---------- Tarjetas ----------
+let kDeck = 'Falsos amigos', kRev = false, kc = null;
+const kKey = c => kDeck + '|' + c[0];
+function kNext() {
+  const cards = V[kDeck], w = cards.map(c => 2 ** (5 - (store.box[kKey(c)] || 1)));
+  let r = Math.random() * w.reduce((a, b) => a + b), i = 0;
+  while ((r -= w[i]) > 0) i++;
+  const prev = kc; kc = cards[Math.min(i, cards.length - 1)]; if (kc === prev && cards.length > 1) return kNext();
+  $('kFlip').classList.remove('on');
+  setTimeout(() => {
+    $('kFront').textContent = kRev ? kc[1] : kc[0]; $('kBack').textContent = kRev ? kc[0] : kc[1];
+    $('kNote').textContent = kc[2]; $('kDeck').textContent = kDeck; $('kBox').textContent = 'caja ' + (store.box[kKey(kc)] || 1);
+  }, 150);
+  kBars();
+}
+function kBars() {
+  const n = [0, 0, 0, 0, 0]; for (const c of V[kDeck]) n[(store.box[kKey(c)] || 1) - 1]++;
+  const m = Math.max(...n, 1);
+  $('kBars').innerHTML = n.map(x => `<div style="height:${x / m * 100}%"><span>${x}</span></div>`).join('');
+}
+function kGrade(ok) { const k = kKey(kc), b = store.box[k] || 1; store.box[k] = ok ? Math.min(5, b + 1) : 1; save(); kNext(); }
+$('kBoxEl').onclick = () => $('kFlip').classList.toggle('on');
+$('kBoxEl').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('kFlip').classList.toggle('on'); } };
+$('kYes').onclick = () => kGrade(true); $('kNo').onclick = () => kGrade(false); $('kSay').onclick = () => say(kc[0]);
+chips($('kDecks'), Object.keys(V).map(d => [d, d]), k => kDeck === k, k => { kDeck = k; kc = null; kNext(); });
+chips($('kDir'), [['pt', 'Portugués → español'], ['es', 'Español → portugués']], k => kRev === (k === 'es'), k => { kRev = k === 'es'; kNext(); });
+
+// ---------- Parejas ----------
+let pMode = 'vocab', pSrc = 'Falsos amigos', pSel = null, pMoves = 0, pLeft = 0;
+function pSrcChips() {
+  const items = pMode === 'vocab' ? Object.keys(V).map(d => [d, d]) : CONJ.TENSES.slice(0, 9).map(t => [t.k, tenseItems.find(x => x[0] === t.k)[1]]);
+  if (!items.some(i => i[0] === pSrc)) pSrc = items[0][0];
+  chips($('pSrc'), items, k => pSrc === k, k => { pSrc = k; pNew(); });
+}
+function pNew() {
+  let pairs = [];
+  if (pMode === 'vocab') pairs = shuffle(V[pSrc]).slice(0, 6).map(c => [c[0], c[1]]);
+  else {
+    const seen = new Set();
+    while (pairs.length < 6) {
+      const v = pick(CONJ.VERBS), p = pSrc === 'impv' ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4), f = CONJ.form(v.inf, pSrc, p);
+      if (seen.has(f)) continue; seen.add(f);
+      pairs.push([f, `${v.inf} · ${CONJ.PERSONS[p][0]}`]);
+    }
+  }
+  $('pTitle').textContent = pMode === 'vocab' ? pSrc : TN[pSrc];
+  $('pTiles').innerHTML = shuffle(pairs.flatMap((p, i) => [[i, p[0], 'pt'], [i, p[1], '']]))
+    .map(([i, t, c]) => `<button class="tile ${c}" data-i="${i}">${esc(t)}</button>`).join('');
+  pSel = null; pMoves = 0; pLeft = pairs.length; $('pMoves').textContent = 0; $('pFb').textContent = ''; $('pFb').className = 'fb';
+}
+$('pTiles').onclick = e => {
+  const b = e.target.closest('.tile'); if (!b || b.classList.contains('done') || b === pSel) return;
+  if (!pSel) { pSel = b; b.classList.add('sel'); return; }
+  pMoves++; $('pMoves').textContent = pMoves;
+  const a = pSel; pSel = null; a.classList.remove('sel');
+  if (a.dataset.i === b.dataset.i) {
+    a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true;
+    if (--pLeft === 0) { $('pFb').className = 'fb ok'; $('pFb').textContent = `¡Completo en ${pMoves} intentos! Toca "Nueva ronda" para seguir.`; store.ok += 6; save(); }
+  } else { a.classList.add('miss'); b.classList.add('miss'); setTimeout(() => { a.classList.remove('miss'); b.classList.remove('miss'); }, 600); }
+};
+chips($('pModes'), [['vocab', 'Vocabulario'], ['verb', 'Verbos']], k => pMode === k, k => { pMode = k; pSrcChips(); pNew(); });
+$('pNew').onclick = pNew;
+
+// ---------- Guía ----------
+let gT = TN[store.gT] ? store.gT : 'fsub';
+const EX = ['falar', 'comer', 'partir'];
+function gShow() {
+  const [uso, marc, ends, tip] = G[gT];
+  const lab = ['-ar', '-er', '-ir'];
+  $('gBody').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px"><h2 style="font-size:clamp(28px,4vw,40px)">${esc(TN[gT])}</h2><p style="margin:0">${esc(uso)}</p><p class="note">Pistas: ${esc(marc)}</p></div>
+    <div style="display:flex;flex-direction:column;gap:12px"><div class="ends">${ends.map((e, i) => e ? `<div><b>${lab[i]}</b>${esc(e)}</div>` : '').join('')}</div>
+      <div class="scroll"><table><thead><tr><th></th>${EX.map(v => `<th>${v}</th>`).join('')}</tr></thead><tbody>${[0, 1, 2, 3].filter(p => CONJ.form('falar', gT, p) != null).map(p => `<tr><td class="note">${esc(CONJ.PERSONS[p][0])}</td>${EX.map(v => `<td>${fmt(v, gT, p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="trap">${esc(tip)}</p></div>`;
+}
+tGroups($('gTenses'), k => gT === k, k => { gT = k; store.gT = k; save(); gShow(); });
+$('gVerb').innerHTML = CONJ.VERBS.slice().sort((a, b) => a.inf.localeCompare(b.inf, 'pt')).map(v => `<option value="${esc(v.inf)}">${esc(v.inf)} · ${esc(v.es)}${isIrr(v) ? ` (${vType(v)})` : ''}</option>`).join('');
+$('gVerb').value = 'fazer';
+function gTable() {
+  const v = $('gVerb').value;
+  $('gTable').innerHTML = `<thead><tr><th>Tiempo</th><th>eu</th><th>você / ele</th><th>nós</th><th>vocês / eles</th></tr></thead><tbody>` +
+    tenseItems.map(([k, n]) => `<tr><td class="tn">${esc(n)}</td>${[0, 1, 2, 3].map(p => `<td>${fmt(v, k, p)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+$('gVerb').onchange = gTable;
+
+// ---------- Examen (simulacro Revisão Prova Final P3) ----------
+const XN = 20, XS = 12, XT = ['cond', 'psub', 'isub', 'fsub'];
+let xq = [], xi = 0;
+function xBuild() {
+  // Frases: una por tema de P3 en ronda, hasta 12, para cubrir todos los temas.
+  const by = {}; for (const s of shuffle(S.filter(s => s[0].startsWith('P3')))) (by[s[0]] ??= []).push(s);
+  const sents = []; const groups = shuffle(Object.values(by));
+  while (sents.length < XS && groups.some(g => g.length)) for (const g of groups) if (g.length && sents.length < XS) sents.push(g.pop());
+  // Conjugación: 2 por tiempo de P3, la mitad con verbos irregulares.
+  const conj = [], seen = new Set(), irr = CONJ.VERBS.filter(isIrr), reg = CONJ.VERBS.filter(v => !isIrr(v));
+  while (conj.length < XN - XS) {
+    const t = XT[conj.length % XT.length], v = pick(conj.length % 2 ? reg : irr), p = Math.floor(Math.random() * 4), key = `c|${v.inf}|${t}|${p}`;
+    if (seen.has(key)) continue; seen.add(key);
+    conj.push({ kind: 'c', v, t, p, key, pron: pick(CONJ.PERSONS[p]), ans: CONJ.form(v.inf, t, p), topic: 'Conjugación · ' + TN[t] });
+  }
+  return shuffle([...sents.map(s => ({ kind: 's', s, key: sKey(s), topic: s[0] })), ...conj]);
+}
+function xIntro() {
+  $('xCard').innerHTML = `<div class="tags"><span class="tag t">Simulacro</span></div>
+    <h2 style="font-size:clamp(30px,5vw,44px)">Revisão Prova Final P3</h2>
+    <p style="margin:0;max-width:52ch">${XN} preguntas sin pistas: ${XS} frases para completar (una de cada tema del Caderno P3) y ${XN - XS} formas para conjugar en futuro do pretérito y los tres subjuntivos. Al final ves tu nota, qué temas te cuestan y las respuestas correctas.</p>
+    <div class="row"><button class="btn go" id="xGo">Empezar examen</button></div>`;
+}
+function xShow() {
+  const q = xq[xi];
+  const head = `<div class="row" style="justify-content:space-between"><span class="tag t">${esc(q.topic)}</span><span class="tag num">${xi + 1} / ${XN}</span></div>
+    <div class="bar"><i style="width:${xi / XN * 100}%"></i></div>`;
+  const foot = `<div class="row" style="justify-content:flex-end"><button class="btn ghost" id="xQuit">Salir del examen</button></div>`;
+  if (q.kind === 's') {
+    const s = q.s;
+    $('xCard').innerHTML = head + `<p class="sent">${esc(s[1]).replace('___', '<span class="gap">&nbsp;</span>')} <span class="hint">(${esc(s[2])})</span></p>
+      <div class="opts" id="xOpts">${shuffle([s[3], ...s[4]]).map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>` + foot;
+  } else {
+    $('xCard').innerHTML = head + `<div><h2 class="verb">${esc(q.v.inf)}</h2><div class="es">${esc(q.v.es)}</div></div>
+      <label for="xIn" class="sent">${esc(q.pron)} …</label>
+      <input type="text" id="xIn" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" lang="pt-BR" placeholder="Escribe la forma conjugada">
+      <div class="keys" id="xKeys"></div><div class="row"><button class="btn go" id="xSend">Responder</button></div>` + foot;
+    keys($('xKeys'), $('xIn')); $('xIn').focus();
+  }
+}
+function xAnswer(given) {
+  const q = xq[xi]; q.given = given;
+  q.ok = q.kind === 's' ? given === q.s[3] : norm(given) === norm(q.ans);
+  q.almost = q.kind === 'c' && !q.ok && bare(given) === bare(q.ans);
+  if (++xi < XN) xShow(); else xEnd();
+}
+function xEnd() {
+  const n = xq.filter(q => q.ok).length, nota = (n / XN * 5).toFixed(1).replace('.', ',');
+  for (const q of xq) { q.ok ? hit(q.key) : miss(q.key); track(q.topic, q.ok); }
+  store.ok += n;
+  const d = new Date();
+  (store.exams ??= []).unshift({ d: d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }), n });
+  store.exams = store.exams.slice(0, 10); save(); xHist();
+  const by = {}; for (const q of xq) { const t = (by[q.topic] ??= [0, 0]); t[1]++; if (q.ok) t[0]++; }
+  const rows = Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
+  const wrong = xq.filter(q => !q.ok);
+  const msg = n >= 18 ? '¡Excelente! Estás listo para la prova.' : n >= 14 ? 'Muy bien. Repasa los temas en rojo.' : n >= 10 ? 'Vas bien, pero hay temas por reforzar.' : 'Toca practicar más: empieza por los temas de abajo.';
+  $('xCard').innerHTML = `<div class="tags"><span class="tag t">Resultado</span></div>
+    <div class="row" style="gap:28px;align-items:flex-end"><span class="big">${n}/${XN}</span><span><span class="big">${nota}</span> <span class="note">nota sobre 5,0</span></span></div>
+    <p style="margin:0">${msg} Los fallos quedaron guardados en "Repasar mis fallos".</p>
+    <div><p class="lbl">Por tema (de peor a mejor)</p><div class="trows">${rows.map(([t, [ok, tot]]) => `<div class="trow"><span>${esc(t)}</span><span class="tbar"><i style="width:${ok / tot * 100}%;background:${ok === tot ? 'var(--green)' : ok ? 'var(--warn)' : 'var(--bad)'}"></i></span><b class="num">${ok}/${tot}</b></div>`).join('')}</div></div>
+    ${wrong.length ? `<div><p class="lbl">Respuestas correctas</p><ul class="errs">${wrong.map(q => q.kind === 's'
+      ? `<li style="display:block"><span>${esc(q.s[1].replace('___', q.s[3]))}</span><br><small class="note">Marcaste "${esc(q.given)}". ${esc(q.s[5])}</small></li>`
+      : `<li style="display:block"><span>${esc(q.pron)} <b>${esc(q.ans)}</b> · ${esc(q.v.inf)}, ${esc(TN[q.t])}</span><br><small class="note">Escribiste "${esc(q.given)}"${q.almost ? ' (casi: revisa la tilde)' : ''}.</small></li>`).join('')}</ul></div>` : ''}
+    <div class="row"><button class="btn go" id="xGo">Nuevo examen</button><a class="btn ghost" href="#completar" style="text-decoration:none">Ir a practicar</a></div>`;
+}
+function xHist() {
+  const h = store.exams || [];
+  $('xHist').innerHTML = h.length ? h.map(e => `<li><span>${esc(e.d)}</span><b class="num">${e.n}/${XN} · ${(e.n / XN * 5).toFixed(1).replace('.', ',')}</b></li>`).join('') : '<li class="note">Aún no has hecho ningún examen.</li>';
+}
+$('xCard').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'xGo') { xq = xBuild(); xi = 0; xShow(); }
+  else if (b.id === 'xQuit') { if (b.dataset.sure) xIntro(); else { b.dataset.sure = 1; b.textContent = '¿Seguro? Se pierde este examen. Toca otra vez'; } }
+  else if (b.id === 'xSend') { if ($('xIn').value.trim()) xAnswer($('xIn').value); }
+  else if (b.classList.contains('opt')) xAnswer(b.dataset.o);
+};
+$('xCard').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'xIn') { e.preventDefault(); $('xSend').click(); } });
+xIntro(); xHist();
+
+// ---------- Navegación ----------
+const VIEWS = ['conjugar', 'completar', 'cartoes', 'pares', 'dictado', 'examen', 'guia'];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'conjugar';
+  for (const x of VIEWS) $('v-' + x).hidden = x !== v;
+  for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + v ? (a.setAttribute('aria-current', 'page'), a.scrollIntoView({ block: 'nearest', inline: 'nearest' })) : a.removeAttribute('aria-current');
+}
+addEventListener('hashchange', route);
+window.claude?.hot?.snapshot?.(() => ({ view: location.hash }));
+
+stats(); ttsCheck(); cNew(); fBuild(); kNext(); pSrcChips(); pNew(); dNext(false); gShow(); gTable(); route();
+}
+</script>
+</body>
+</html>
